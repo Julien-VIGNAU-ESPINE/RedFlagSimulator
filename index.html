@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Flag Simulator - Jeu Addictif & Humoristique</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brutalYellow: '#FFE600',
+                        brutalPink: '#FF007F',
+                        brutalCyan: '#00F0FF',
+                        brutalGreen: '#39FF14',
+                        brutalDark: '#1A1A1A'
+                    },
+                    boxShadow: {
+                        brutal: '4px 4px 0px 0px #1A1A1A',
+                        brutalHover: '8px 8px 0px 0px #1A1A1A',
+                        brutalActive: '2px 2px 0px 0px #1A1A1A',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f3f4f6;
+            background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 16px 16px;
+            overflow-x: hidden;
+        }
+        
+        .brutal-border {
+            border: 3px solid #1A1A1A;
+        }
+
+        .swipe-card {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .swipe-card.dragging {
+            transition: none;
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.12); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.12); }
+            70% { transform: scale(1); }
+        }
+        .animate-heartbeat {
+            animation: heartBeat 1.2s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden select-none">
+
+    <!-- ================= FIXED/FLOATING SIDEBAR: MY CRITERIA (EXTREME LEFT ON DESKTOP) ================= -->
+    <aside id="desktop-criteria-sidebar" class="hidden md:flex fixed left-6 top-1/2 -translate-y-1/2 w-72 brutal-border bg-slate-50 rounded-2xl p-4 shadow-brutal flex-col justify-between min-h-[460px] z-20 transition-all duration-500 transform -translate-x-[150%] opacity-0">
+        <div>
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-extrabold text-sm uppercase text-gray-500 tracking-wider">🎯 Mon Filtre Tinder</h2>
+                <div class="bg-brutalDark text-white px-2 py-0.5 text-[10px] font-black uppercase rounded">Actif</div>
+            </div>
+            
+            <!-- Criteria list -->
+            <div id="criteria-list-desktop" class="space-y-3">
+                <!-- Filled dynamically -->
+            </div>
+        </div>
+
+        <!-- Desktop Score & Sound Badge -->
+        <div class="flex flex-col gap-3 mt-6">
+            <div class="bg-white brutal-border p-3 rounded-xl shadow-brutal flex justify-between items-center">
+                <span class="text-xs font-extrabold uppercase text-gray-400">Score de Tri</span>
+                <span id="game-score-desktop" class="text-2xl font-black text-brutalDark">0</span>
+            </div>
+            <button id="btn-sound-desktop" class="py-2 bg-white brutal-border rounded-xl flex items-center justify-center font-bold text-xs shadow-brutal hover:bg-gray-100 transition-colors">
+                🔊 Son Actif
+            </button>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN GAME INTERFACE (ALWAYS CENTERED) ================= -->
+    <main class="w-full max-w-md brutal-border bg-white rounded-3xl overflow-hidden shadow-brutal flex flex-col relative min-h-[620px] z-10 transition-all duration-300">
+        
+        <!-- ================= WELCOME SCREEN ================= -->
+        <section id="screen-welcome" class="absolute inset-0 z-30 flex flex-col justify-between p-6 bg-brutalYellow">
+            <div class="text-center mt-10">
+                <div class="inline-block bg-white brutal-border px-3 py-1 font-bold text-xs uppercase tracking-widest shadow-brutal rotate-[-2deg] mb-3">
+                    ⚠️ Alerte Tinder Absurde
+                </div>
+                <h1 class="text-5xl font-black text-brutalDark tracking-tight leading-none uppercase">
+                    Red Flag<br><span class="text-brutalPink">Simulator</span>
+                </h1>
+                <p class="text-sm font-semibold text-brutalDark mt-6 px-4 leading-relaxed">
+                    Trouveras-tu le partenaire idéal selon tes critères exigeants, ou sombreras-tu dans le chaos ?
+                </p>
+            </div>
+
+            <!-- Rules / Tutorial Card -->
+            <div class="bg-white brutal-border p-4 shadow-brutal rounded-2xl text-left my-4 w-full">
+                <h2 class="font-bold text-sm mb-2.5 flex items-center gap-2">
+                    <span>📖 Règle de Survie</span>
+                </h2>
+                <ul class="text-xs space-y-2 text-gray-700 font-medium">
+                    <li class="flex items-start gap-2">
+                        <span class="text-brutalCyan font-bold">🎯</span>
+                        <span>Tes 3 critères te seront imposés dès que tu cliqueras sur lancer.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-green-500 font-bold">💚</span>
+                        <span><b>Match (➡️)</b> uniquement si le profil respecte ces 3 critères.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">🚩</span>
+                        <span><b>Next (⬅️)</b> si le profil viole au moins un critère.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="flex flex-col gap-3 mb-2 w-full">
+                <button id="btn-start" class="w-full py-4 brutal-border bg-brutalPink hover:bg-white text-white hover:text-brutalDark font-black text-xl rounded-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all uppercase tracking-wide">
+                    Trouver des célibataires !
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= CRITERIA POPUP (SHOWN IN THE CENTER AFTER CLICKING PLAY) ================= -->
+        <section id="screen-criteria-popup" class="hidden absolute inset-0 z-40 bg-brutalDark/80 flex items-center justify-center p-6 transition-all duration-300">
+            <div class="bg-white brutal-border p-5 rounded-2xl shadow-brutal w-full max-w-sm text-left relative transform transition-transform scale-95 duration-300">
+                <div class="absolute -top-3 -right-3 w-9 h-9 bg-brutalYellow rounded-full brutal-border flex items-center justify-center text-lg font-bold shadow-brutal">🎯</div>
+                
+                <h2 class="font-black text-lg text-brutalDark mb-1.5 uppercase">Tes critères imposés</h2>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-4">Mémorise-les bien !</p>
+
+                <!-- Criteria List inside Popup -->
+                <div id="criteria-list-popup" class="space-y-3 mb-5">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <button id="btn-popup-dismiss" class="w-full py-3 brutal-border bg-brutalGreen text-brutalDark hover:bg-white font-black text-md rounded-xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive transition-all uppercase tracking-wide">
+                    J'accepte le défi ! 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= GAMEPLAY SCREEN ================= -->
+        <section id="screen-game" class="hidden flex-1 flex flex-col justify-between p-4 relative z-10">
+            
+            <!-- Mobile Criteria Drawer (Shown at top on Mobile only) -->
+            <div class="md:hidden bg-slate-50 brutal-border p-3 rounded-xl shadow-brutal mb-3">
+                <details class="group">
+                    <summary class="list-none flex justify-between items-center font-bold text-xs text-brutalDark cursor-pointer">
+                        <span>🎯 Mes 3 Critères Actifs</span>
+                        <span class="transition-transform group-open:rotate-180">▼</span>
+                    </summary>
+                    <div id="criteria-list-mobile" class="space-y-2 mt-2 pt-2 border-t border-dashed border-gray-300">
+                        <!-- Filled dynamically -->
+                    </div>
+                </details>
+            </div>
+
+            <!-- Game Header (Score, Hearts, Mute) -->
+            <div class="flex justify-between items-center mb-2 px-1">
+                <!-- Score badge -->
+                <div class="bg-white brutal-border px-3 py-1.5 rounded-xl shadow-brutal flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold uppercase text-gray-400">Score</span>
+                    <span id="game-score" class="text-lg font-black text-brutalDark">0</span>
+                </div>
+
+                <!-- Lives container -->
+                <div id="lives-container" class="flex gap-1.5 items-center">
+                    <!-- Hearts -->
+                </div>
+
+                <!-- Sound toggle (Mobile only) -->
+                <button id="btn-sound" class="md:hidden w-9 h-9 bg-white brutal-border rounded-xl flex items-center justify-center shadow-brutal hover:bg-gray-100 transition-colors" title="Activer/Couper le son">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Profile Cards Deck -->
+            <div id="card-deck" class="flex-1 flex items-center justify-center relative my-2 min-h-[360px]">
+                
+                <!-- Main Card -->
+                <div id="active-card" class="swipe-card w-full bg-white brutal-border rounded-2xl shadow-brutal p-4 flex flex-col justify-between absolute z-20 cursor-grab active:cursor-grabbing">
+                    
+                    <!-- Timer -->
+                    <div class="w-full bg-gray-100 h-3 brutal-border rounded-full overflow-hidden mb-3 relative">
+                        <div id="timer-bar" class="w-full h-full bg-brutalPink transition-all duration-100 ease-linear"></div>
+                    </div>
+
+                    <!-- Avatar Box -->
+                    <div class="relative w-full aspect-[4/3] brutal-border bg-slate-100 rounded-xl overflow-hidden mb-3 flex items-center justify-center select-none">
+                        <div id="badge-pass" class="absolute top-4 left-4 brutal-border bg-brutalPink text-white font-black text-xl uppercase px-3 py-1 rotate-[-12deg] tracking-widest opacity-0 pointer-events-none transition-opacity">NEXT</div>
+                        <div id="badge-match" class="absolute top-4 right-4 brutal-border bg-brutalGreen text-brutalDark font-black text-xl uppercase px-3 py-1 rotate-[12deg] tracking-widest opacity-0 pointer-events-none transition-opacity">MATCH</div>
+                        
+                        <div id="avatar-bg" class="absolute inset-0 bg-gradient-to-br from-pink-100 to-indigo-100 opacity-60"></div>
+                        <span id="profile-emoji" class="text-6xl z-10 drop-shadow-md transform transition-transform duration-300">👤</span>
+                    </div>
+
+                    <!-- Profile Info -->
+                    <div class="text-left">
+                        <div class="flex items-center gap-1.5">
+                            <h3 id="profile-name" class="text-xl font-black text-brutalDark leading-tight">Lucas</h3>
+                            <span id="profile-age" class="text-lg font-bold text-gray-500">26</span>
+                            <span class="text-blue-500 text-sm" id="profile-verified">
+                                <svg class="w-4 h-4 inline" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a.75.75 0 00-.708-.523H4.56a2.25 2.25 0 00-2.25 2.25v.999a.75.75 0 00.523.708l.352.117a.75.75 0 01.51.706v2.576a.75.75 0 01-.51.706l-.352.117a.75.75 0 00-.523.708v.999a2.25 2.25 0 002.25 2.25h.999a.75.75 0 00.708-.523l.117-.352a.75.75 0 01.706-.51h2.576a.75.75 0 01.706.51l.117.352a.75.75 0 00.708.523h.999a2.25 2.25 0 002.25-2.25v-.999a.75.75 0 00-.523-.708l-.352-.117a.75.75 0 01-.51-.706V8.588a.75.75 0 01.51-.706l.352-.117a.75.75 0 00.523-.708v-.999a2.25 2.25 0 00-2.25-2.25h-.999a.75.75 0 00-.708.523l-.117.352a.75.75 0 01-.706.51H8.588a.75.75 0 01-.706-.51l-.117-.352zm4.72 5.03a.75.75 0 00-1.06-1.06L7.5 9.88 6.53 8.91a.75.75 0 10-1.06 1.06l1.5 1.5a.75.75 0 001.06 0l3-3z" clip-rule="evenodd"></path></svg>
+                            </span>
+                        </div>
+                        <p id="profile-bio" class="text-xs font-semibold text-gray-700 mt-1 line-clamp-2 leading-relaxed">
+                            Bio description text.
+                        </p>
+                    </div>
+
+                    <!-- Tags list -->
+                    <div class="mt-3">
+                        <div class="text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1">Caractéristiques</div>
+                        <div id="profile-tags" class="flex flex-wrap gap-1">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ghost card -->
+                <div class="w-full max-w-sm h-[98%] bg-white brutal-border rounded-2xl shadow-brutal p-4 absolute z-10 translate-y-2 rotate-[-1.5deg] opacity-60 pointer-events-none"></div>
+            </div>
+
+            <!-- Swipe Controls -->
+            <div class="flex justify-center gap-6 items-center py-2">
+                <button id="btn-pass" class="w-16 h-16 rounded-full brutal-border bg-white text-brutalPink hover:bg-brutalPink hover:text-white font-black text-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all flex items-center justify-center" title="Rejeter (Flèche Gauche)">
+                    ❌
+                </button>
+                <button id="btn-match" class="w-16 h-16 rounded-full brutal-border bg-white text-brutalGreen hover:bg-brutalGreen hover:text-brutalDark font-black text-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all flex items-center justify-center" title="Matcher (Flèche Droite)">
+                    ❤️
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= DATE CATASTROPHE SCREEN ================= -->
+        <section id="screen-catastrophe" class="hidden absolute inset-0 z-40 flex flex-col justify-between p-6 bg-brutalDark text-white">
+            <div class="text-center mt-6">
+                <div class="inline-block bg-brutalPink brutal-border px-4 py-1.5 font-black text-sm uppercase tracking-widest shadow-brutal text-white rotate-[-3deg] mb-6">
+                    💥 Erreur de matching !
+                </div>
+                <div class="text-7xl mb-6 select-none animate-shake">💔</div>
+                <h2 class="text-3xl font-black uppercase tracking-tight text-brutalPink">Choix Désastreux !</h2>
+            </div>
+
+            <div class="bg-white text-brutalDark brutal-border p-5 shadow-brutal rounded-2xl text-left my-4 relative max-w-lg mx-auto w-full">
+                <div class="absolute -top-3 -right-3 w-8 h-8 bg-brutalYellow rounded-full brutal-border flex items-center justify-center text-sm font-bold shadow-brutal">🚩</div>
+                <p id="catastrophe-message" class="text-sm font-bold leading-relaxed">
+                    Message.
+                </p>
+            </div>
+
+            <div class="mb-4 max-w-md mx-auto w-full">
+                <button id="btn-continue" class="w-full py-4 brutal-border bg-brutalCyan text-brutalDark hover:bg-white font-black text-lg rounded-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all uppercase">
+                    Rencard Suivant (Vies -1)
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= GAME OVER SCREEN ================= -->
+        <section id="screen-gameover" class="hidden absolute inset-0 z-50 flex flex-col justify-between p-6 bg-brutalDark text-white">
+            <div class="text-center mt-6">
+                <div class="inline-block bg-white text-brutalDark brutal-border px-4 py-1.5 font-black text-sm uppercase tracking-widest shadow-brutal rotate-[2deg] mb-6">
+                    🪦 Bilan Sentimental
+                </div>
+                <div class="text-6xl mb-4 select-none">🏚️🐈</div>
+                <h2 class="text-3xl font-black uppercase tracking-tight text-brutalCyan">Célibataire Épuisé</h2>
+            </div>
+
+            <div class="bg-white text-brutalDark brutal-border p-5 shadow-brutal rounded-2xl text-center my-4 max-w-md mx-auto w-full">
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Score Final</div>
+                <div id="final-score" class="text-6xl font-black text-brutalPink my-1">0</div>
+                <div id="cynical-rating" class="text-sm font-extrabold text-brutalDark px-2">
+                    Verdict.
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 mb-4 max-w-md mx-auto w-full">
+                <button id="btn-share" class="w-full py-3.5 brutal-border bg-brutalYellow text-brutalDark hover:bg-white font-black text-md rounded-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all flex items-center justify-center gap-2 uppercase">
+                    📋 Copier mon rapport de date
+                </button>
+                <button id="btn-replay" class="w-full py-3.5 brutal-border bg-white text-brutalDark hover:bg-brutalPink hover:text-white font-black text-md rounded-2xl shadow-brutal hover:shadow-brutalHover active:shadow-brutalActive active:translate-x-[2px] active:translate-y-[2px] transition-all uppercase">
+                    🔄 Choisir de nouveaux critères
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Scripting for Game Logic, Swipe Physics and Audio Synthesis -->
+    <script>
+        // ================= RULES & CATEGORIES FOR CRITERIA SYSTEM =================
+        const RULE_CATEGORIES = [
+            {
+                name: "Animaux 🐱",
+                rules: [
+                    { text: "Doit aimer les animaux 🐱", type: "require", tag: "🐱 Ami des bêtes" },
+                    { text: "Ne doit pas rejeter les animaux 🚫", type: "forbid", tag: "🚫 Déteste les animaux" }
+                ]
+            },
+            {
+                name: "Finances 💼",
+                rules: [
+                    { text: "Doit avoir un travail stable 💼", type: "require", tag: "💼 Travail stable" },
+                    { text: "Ne doit pas avoir de dettes 💸", type: "forbid", tag: "💸 Problèmes d'argent" }
+                ]
+            },
+            {
+                name: "Co-dépendance 🛌",
+                rules: [
+                    { text: "Doit vivre seul / indépendant 🏠", type: "require", tag: "🏠 Logement solo" },
+                    { text: "Ne doit pas dormir avec son ex 🛌", type: "forbid", tag: "🛌 Dort avec son ex" },
+                    { text: "Ne doit pas vivre chez ses proches 👵", type: "forbid", tag: "👵 Vit chez ses proches" }
+                ]
+            },
+            {
+                name: "Mental 🧠",
+                rules: [
+                    { text: "Doit être stable mentalement 🧠", type: "require", tag: "🧠 Stable" },
+                    { text: "Ne doit pas aimer le drama 🎭", type: "forbid", tag: "🎭 Adepte du drama" }
+                ]
+            },
+            {
+                name: "Croyances 🔮",
+                rules: [
+                    { text: "Doit être rationnel 🔬", type: "require", tag: "🔬 Rationnel" },
+                    { text: "Ne doit pas faire de sorcellerie 🔮", type: "forbid", tag: "🔮 Sorcellerie" }
+                ]
+            },
+            {
+                name: "Style de vie 🧗",
+                rules: [
+                    { text: "Doit être actif / travailleur 🧗", type: "require", tag: "🧗 Actif" },
+                    { text: "Ne doit pas être sans but 🪘", type: "forbid", tag: "🪘 Fainéant" }
+                ]
+            }
+        ];
+
+        // ================= DATABASE OF PROFILES (20 ITEMS IN FRENCH) =================
+        const PROFILES = [
+            {
+                name: "Lucas", age: 26, emoji: "🎒", verified: false,
+                bio: "Je ne crois pas aux banques. Je garde tout mon argent en liquide cousu dans le matelas de ma grand-mère. Elle n'est pas au courant.",
+                tags: ["💸 Problèmes d'argent", "👵 Vit chez ses proches", "🪘 Fainéant"],
+                deathMessage: "Lucas t'a entraîné dans un casse de supérette pour 'récupérer ce qui lui revient'. Tu as pris 2 ans ferme."
+            },
+            {
+                name: "Emma", age: 28, emoji: "🍕", verified: true,
+                bio: "Passionnée de rando, fan de pop-culture. Je sais faire les meilleures lasagnes de la Terre.",
+                tags: ["🧗 Actif", "🐱 Ami des bêtes", "🏠 Logement solo", "🧠 Stable"],
+                deathMessage: "Tu as matché Emma mais elle a découvert que tu préférais les lasagnes surgelées. Séparation immédiate."
+            },
+            {
+                name: "Chloé", age: 24, emoji: "🛌", verified: false,
+                bio: "Mon ex vit encore chez moi. On dort dans le même lit mais c'est uniquement parce qu'il a peur du noir, promis.",
+                tags: ["🛌 Dort avec son ex", "🎭 Adepte du drama", "💸 Problèmes d'argent"],
+                deathMessage: "L'ex de Chloé t'a enfermé dans le placard pendant qu'ils regardaient un film en tête-à-tête. Ambiance lourde."
+            },
+            {
+                name: "Maxime", age: 31, emoji: "💼", verified: true,
+                bio: "Entrepreneur, lève-tôt, adepte de la douche froide à 4h du mat. Je vais t'apprendre à monétiser ton sommeil.",
+                tags: ["🧗 Actif", "💸 Problèmes d'argent", "🎭 Adepte du drama"],
+                deathMessage: "Maxime a confisqué ton passeport pour te forcer à vendre ses formations de dropshipping. Burnout total."
+            },
+            {
+                name: "Sophie", age: 29, emoji: "🎲", verified: false,
+                bio: "Passionnée de jeux de société et bénévole à la SPA. Je peux t'expliquer l'effondrement de l'âge du bronze pendant des heures.",
+                tags: ["🧗 Actif", "🐱 Ami des bêtes", "🏠 Logement solo", "🧠 Stable"],
+                deathMessage: "Tu as ignoré Sophie. Elle a fini par adopter 3 chiens merveilleux et a gagné au Loto. Tu pleures sur ton canapé."
+            },
+            {
+                name: "Antoine", age: 34, emoji: "🧦", verified: false,
+                bio: "Recherche partenaire pour m'aider à faire le ménage, la cuisine et gérer mes 4 enfants. Doit s'entendre avec ma mère qui choisit mes caleçons.",
+                tags: ["👵 Vit chez ses proches", "🪘 Fainéant", "💸 Problèmes d'argent"],
+                deathMessage: "La mère d'Antoine a emménagé dans ta chambre et t'a imposé un tableau des corvées ménagères. Esclavage domestique."
+            },
+            {
+                name: "Julie", age: 22, emoji: "🤳", verified: true,
+                bio: "Influenceuse à plein temps. J'ai besoin de quelqu'un pour me filmer en train de pleurer dans les lieux publics. Ne regarde pas mon anneau lumineux.",
+                tags: ["🎭 Adepte du drama", "💸 Problèmes d'argent", "👵 Vit chez ses proches"],
+                deathMessage: "Tu as passé ta journée à la filmer sous la pluie et elle a posté une vidéo disant que tu étais 'toxique' pour faire du clic."
+            },
+            {
+                name: "Thomas", age: 27, emoji: "🥐", verified: true,
+                bio: "Boulanger passionné et souriant. Je m'engage à te ramener des croissants et des pains au chocolat chauds tous les dimanches matins.",
+                tags: ["🧗 Actif", "🏠 Logement solo", "🧠 Stable", "🐱 Ami des bêtes", "💼 Travail stable"],
+                deathMessage: "Tu as passé ton tour sur Thomas. Tu manges désormais du pain rassis de supermarché en regrettant tes choix."
+            },
+            {
+                name: "Nicolas", age: 40, emoji: "🥩", verified: false,
+                bio: "Mâle alpha. Adepte du régime carnivore cru (foie de génisse uniquement). Pas de psy, que de la fonte. La femme doit être soumise.",
+                tags: ["🎭 Adepte du drama", "🔮 Croyances mystiques", "💸 Problèmes d'argent", "🚫 Déteste les animaux"],
+                deathMessage: "Il t'a forcé à jeûner dans les bois et à combattre un sanglier pour purifier ton esprit. Visite aux urgences."
+            },
+            {
+                name: "Léa", age: 25, emoji: "🌿", verified: true,
+                bio: "Illustratrice freelance, collectionneuse de plantes vertes (oui, je leur parle). Toujours partante pour faire les puces.",
+                tags: ["🧗 Actif", "🐱 Ami des bêtes", "🏠 Logement solo", "🧠 Stable", "🔬 Rationnel"],
+                deathMessage: "Tu as refusé Léa. Elle a créé une BD à succès basée sur ton profil Tinder ridicule. Tu es la risée du web."
+            },
+            {
+                name: "Kévin", age: 23, emoji: "🐕", verified: false,
+                bio: "Crypto-enthousiaste. J'ai investi toutes mes économies, mon prêt étudiant et le livret A de mon chat dans le ShibaDogeCoin. To the moon ! 🚀",
+                tags: ["💸 Problèmes d'argent", "🔮 Croyances mystiques", "🐱 Ami des bêtes"],
+                deathMessage: "La crypto s'est effondrée. Tu as dû revendre ton micro-ondes pour acheter des croquettes au chat."
+            },
+            {
+                name: "Mathilde", age: 30, emoji: "🔮", verified: false,
+                bio: "Pratique la sorcellerie moderne. J'ai juste besoin d'une mèche de tes cheveux et d'une goutte de sang pour tester notre compatibilité astrale.",
+                tags: ["🔮 Sorcellerie", "🎭 Adepte du drama", "💸 Problèmes d'argent"],
+                deathMessage: "Tu t'es réveillé avec une poupée vaudou à ton effigie sur ta commode. Tu as des crises d'eczéma dès qu'elle te mentionne."
+            },
+            {
+                name: "Alexandre", age: 33, emoji: "☕", verified: true,
+                bio: "Bibliothécaire calme. J'aime les après-midi pluvieux, le jazz sur vinyle, et torréfier mon propre café.",
+                tags: ["🧠 Stable", "🏠 Logement solo", "🔬 Rationnel", "💼 Travail stable"],
+                deathMessage: "Tu as swipé Alexandre à gauche. Ta vie est redevenue un enchaînement d'afterworks bruyants et fatigants."
+            },
+            {
+                name: "Sarah", age: 27, emoji: "🔥", verified: false,
+                bio: "Je parle couramment le second degré et le sarcasme. Si tu ne peux pas me gérer dans mes pires moments, tu ne me mérites pas.",
+                tags: ["🎭 Adepte du drama", "💸 Problèmes d'argent"],
+                deathMessage: "Elle a brûlé ta collection de mangas préférés pour te 'punir' d'avoir aimé la photo d'un chat sur Instagram."
+            },
+            {
+                name: "Valentin", age: 28, emoji: "🪘", verified: false,
+                bio: "Artiste/DJ/Philosophe libre. Je ne crois pas aux concepts capitalistes comme les horaires, les étiquettes de couple ou payer un loyer.",
+                tags: ["🪘 Fainéant", "🛌 Dort avec son ex", "💸 Problèmes d'argent"],
+                deathMessage: "Il a squatté ton salon pendant 6 mois, a mangé tout ton houmous et est parti en te laissant son ukulélé cassé."
+            },
+            {
+                name: "Camille", age: 35, emoji: "🧗", verified: true,
+                bio: "Adepte d'escalade, de bières artisanales et j'ai un emploi stable à plein temps avec une excellente mutuelle.",
+                tags: ["🧗 Actif", "💼 Travail stable", "🏠 Logement solo", "🧠 Stable"],
+                deathMessage: "Tu as rejeté Camille. Elle a trouvé un partenaire avec qui elle a grimpé l'Everest. Toi tu es coincé au niveau 2 de Candy Crush."
+            },
+            {
+                name: "Hugo", age: 29, emoji: "🚚", verified: false,
+                bio: "Mon psy dit que j'ai des problèmes d'attachement rapide, mais je pense qu'on devrait se marier cet été. J'ai déjà choisi les prénoms.",
+                tags: ["🎭 Adepte du drama", "🛌 Dort avec son ex"],
+                deathMessage: "Hugo s'est pointé en bas de chez toi avec un prêtre et un traiteur dès le lendemain de votre premier café."
+            },
+            {
+                name: "Manon", age: 31, emoji: "🪐", verified: false,
+                bio: "Astrologue intuitive. Je refuse de dater les Scorpions, les Gémeaux, et quiconque a un thème astral incompatible avec la Lune de mon chat.",
+                tags: ["🔮 Croyances mystiques", "🐱 Ami des bêtes", "💸 Problèmes d'argent"],
+                deathMessage: "Elle t'a largué par SMS au milieu du désert car l'alignement de Jupiter menaçait son karma personnel."
+            },
+            {
+                name: "Julien", age: 26, emoji: "🍅", verified: true,
+                bio: "Jardinier amateur, grand lecteur de bandes dessinées. Je fais d'excellentes pizzas maison avec les tomates du jardin.",
+                tags: ["🧗 Actif", "🏠 Logement solo", "🧠 Stable", "💼 Travail stable"],
+                deathMessage: "Tu as ignoré Julien. Ses tomates bio sont désormais réservées à d'autres. Tu te nourris de frites surgelées."
+            },
+            {
+                name: "Élodie", age: 28, emoji: "⚖️", verified: false,
+                bio: "J'adore le drama. S'il n'y en a pas, je le crée. Recherche mon partenaire de crime (littéralement, je passe au tribunal mardi).",
+                tags: ["🎭 Adepte du drama", "💸 Problèmes d'argent"],
+                deathMessage: "Tu as fini au poste de police pour complicité de cambriolage de nains de jardin. Pas très romantique."
+            }
+        ];
+
+        const CYNICAL_RATINGS = [
+            { maxScore: 0, text: "Tu as matché l'exact opposé de tes critères dès la première seconde. C'est du sabotage ?" },
+            { maxScore: 3, text: "Tu as du mal à lire la fiche de tes critères ou c'est l'émotion qui te fait cliquer n'importe où ?" },
+            { maxScore: 7, text: "Tu as survécu à quelques rencards, mais tu as fini par accepter un adepte du drama par pure solitude." },
+            { maxScore: 12, text: "Filtre plutôt robuste ! Tu as évité la plupart des pièges, mais l'erreur est humaine." },
+            { maxScore: 18, text: "Excellent radar ! Tu as failli décrocher le partenaire parfait si tu n'avais pas confondu les tags à la fin." },
+            { maxScore: Infinity, text: "Génie de l'algorithme. Tu as un filtre implacable. Les applis de rencontre te détestent !" }
+        ];
+
+        const GRADIENTS = [
+            "from-pink-100 to-rose-200",
+            "from-purple-100 to-indigo-200",
+            "from-teal-100 to-emerald-200",
+            "from-blue-100 to-cyan-200",
+            "from-yellow-100 to-amber-200",
+            "from-fuchsia-100 to-violet-200"
+        ];
+
+        // ================= AUDIO ENGINE =================
+        let isMuted = false;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'tick') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } else if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); 
+                osc.frequency.setValueAtTime(659.25, now + 0.08); 
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'swipe') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(350, now);
+                osc.frequency.exponentialRampToValueAtTime(120, now + 0.15);
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+        }
+
+        // ================= STATE VARIABLES =================
+        let score = 0;
+        let lives = 3;
+        let deck = [];
+        let currentProfile = null;
+        let timerInterval = null;
+        let timeLeft = 0;
+        let maxTime = 15000;
+        let isCardLocked = false;
+        let activeRules = [];
+
+        // ================= DOM ELEMENTS =================
+        const screenWelcome = document.getElementById('screen-welcome');
+        const screenCriteriaPopup = document.getElementById('screen-criteria-popup');
+        const screenGame = document.getElementById('screen-game');
+        const screenCatastrophe = document.getElementById('screen-catastrophe');
+        const screenGameOver = document.getElementById('screen-gameover');
+
+        const activeCard = document.getElementById('active-card');
+        const timerBar = document.getElementById('timer-bar');
+        const avatarBg = document.getElementById('avatar-bg');
+        const profileEmoji = document.getElementById('profile-emoji');
+        const profileName = document.getElementById('profile-name');
+        const profileAge = document.getElementById('profile-age');
+        const profileVerified = document.getElementById('profile-verified');
+        const profileBio = document.getElementById('profile-bio');
+        const profileTagsContainer = document.getElementById('profile-tags');
+
+        const criteriaListPopup = document.getElementById('criteria-list-popup');
+        const criteriaListDesktop = document.getElementById('criteria-list-desktop');
+        const criteriaListMobile = document.getElementById('criteria-list-mobile');
+
+        const badgePass = document.getElementById('badge-pass');
+        const badgeMatch = document.getElementById('badge-match');
+
+        const gameScore = document.getElementById('game-score');
+        const gameScoreDesktop = document.getElementById('game-score-desktop');
+        const livesContainer = document.getElementById('lives-container');
+
+        const catastropheMessage = document.getElementById('catastrophe-message');
+        const finalScore = document.getElementById('final-score');
+        const cynicalRating = document.getElementById('cynical-rating');
+
+        // Buttons
+        const btnStart = document.getElementById('btn-start');
+        const btnPopupDismiss = document.getElementById('btn-popup-dismiss');
+        const btnPass = document.getElementById('btn-pass');
+        const btnMatch = document.getElementById('btn-match');
+        const btnSound = document.getElementById('btn-sound');
+        const btnSoundDesktop = document.getElementById('btn-sound-desktop');
+        const btnContinue = document.getElementById('btn-continue');
+        const btnReplay = document.getElementById('btn-replay');
+        const btnShare = document.getElementById('btn-share');
+
+        // ================= SWIPE / DRAG CONFIGURATION =================
+        let startX = 0;
+        let currentX = 0;
+        const SWIPE_THRESHOLD = 120; // px
+
+        function handleDragStart(e) {
+            if (isCardLocked) return;
+            activeCard.classList.add('dragging');
+            startX = (e.type === 'touchstart') ? e.touches[0].clientX : e.clientX;
+        }
+
+        function handleDragMove(e) {
+            if (isCardLocked || !activeCard.classList.contains('dragging')) return;
+            const clientX = (e.type === 'touchmove') ? e.touches[0].clientX : e.clientX;
+            currentX = clientX - startX;
+
+            const rotate = currentX * 0.08;
+            activeCard.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+            if (currentX < 0) {
+                badgePass.style.opacity = Math.min(-currentX / 60, 1);
+                badgeMatch.style.opacity = 0;
+            } else if (currentX > 0) {
+                badgeMatch.style.opacity = Math.min(currentX / 60, 1);
+                badgePass.style.opacity = 0;
+            }
+        }
+
+        function handleDragEnd() {
+            if (isCardLocked || !activeCard.classList.contains('dragging')) return;
+            activeCard.classList.remove('dragging');
+
+            if (currentX < -SWIPE_THRESHOLD) {
+                swipe('left');
+            } else if (currentX > SWIPE_THRESHOLD) {
+                swipe('right');
+            } else {
+                activeCard.style.transform = '';
+                badgePass.style.opacity = 0;
+                badgeMatch.style.opacity = 0;
+            }
+            currentX = 0;
+        }
+
+        activeCard.addEventListener('mousedown', handleDragStart);
+        document.addEventListener('mousemove', handleDragMove);
+        document.addEventListener('mouseup', handleDragEnd);
+
+        activeCard.addEventListener('touchstart', handleDragStart, { passive: true });
+        activeCard.addEventListener('touchmove', handleDragMove, { passive: true });
+        activeCard.addEventListener('touchend', handleDragEnd);
+
+        // Keyboard Arrow Listeners
+        document.addEventListener('keydown', (e) => {
+            if (isCardLocked || screenGame.classList.contains('hidden')) return;
+            if (e.key === 'ArrowLeft') {
+                keyboardSwipe('left');
+            } else if (e.key === 'ArrowRight') {
+                keyboardSwipe('right');
+            }
+        });
+
+        function keyboardSwipe(direction) {
+            isCardLocked = true;
+            clearInterval(timerInterval);
+            playSound('swipe');
+            
+            const translateOffset = direction === 'left' ? -400 : 400;
+            const rotationOffset = direction === 'left' ? -25 : 25;
+            
+            if (direction === 'left') {
+                badgePass.style.opacity = 1;
+            } else {
+                badgeMatch.style.opacity = 1;
+            }
+
+            activeCard.style.transform = `translateX(${translateOffset}px) rotate(${rotationOffset}deg)`;
+            activeCard.style.opacity = 0;
+
+            setTimeout(() => {
+                resolveSwipe(direction);
+            }, 200);
+        }
+
+        function swipe(direction) {
+            isCardLocked = true;
+            clearInterval(timerInterval);
+            playSound('swipe');
+
+            const translateOffset = direction === 'left' ? -400 : 400;
+            activeCard.style.transform = `translateX(${translateOffset}px) rotate(${direction === 'left' ? -20 : 20}deg)`;
+            activeCard.style.opacity = 0;
+
+            setTimeout(() => {
+                resolveSwipe(direction);
+            }, 200);
+        }
+
+        function checkProfileCompliance(profile) {
+            for (let rule of activeRules) {
+                if (rule.type === "require") {
+                    if (!profile.tags.includes(rule.tag)) {
+                        return { compliance: false, message: `Ce profil n'a pas la caractéristique requise : "${rule.tag}".` };
+                    }
+                } else if (rule.type === "forbid") {
+                    if (profile.tags.includes(rule.tag)) {
+                        return { compliance: false, message: `Ce profil possède un élément interdit : "${rule.tag}".` };
+                    }
+                }
+            }
+            return { compliance: true };
+        }
+
+        function resolveSwipe(choice) {
+            const { compliance, message } = checkProfileCompliance(currentProfile);
+
+            let success = false;
+            let tragedyText = "";
+
+            if (choice === 'left') {
+                if (!compliance) {
+                    success = true;
+                } else {
+                    success = false;
+                    tragedyText = `Tu as rejeté ${currentProfile.name} alors que ce profil respectait tous tes critères. Dommage !`;
+                }
+            } else if (choice === 'right') {
+                if (compliance) {
+                    success = true;
+                } else {
+                    success = false;
+                    tragedyText = currentProfile.deathMessage ? currentProfile.deathMessage : message;
+                }
+            }
+
+            if (success) {
+                score++;
+                gameScore.textContent = score;
+                gameScoreDesktop.textContent = score;
+                playSound('success');
+                showNextCard();
+            } else {
+                playSound('fail');
+                lives--;
+                updateLivesUI();
+
+                const isGameOver = lives <= 0;
+                showCatastrophe(tragedyText || "Erreur de matching critique.", isGameOver);
+            }
+        }
+
+        // Generate 3 random non-contradictory criteria rules
+        function generateRandomCriteria() {
+            const shuffledCats = [...RULE_CATEGORIES].sort(() => Math.random() - 0.5);
+            activeRules = [];
+            
+            for (let i = 0; i < 3; i++) {
+                const category = shuffledCats[i];
+                const randomRule = category.rules[Math.floor(Math.random() * category.rules.length)];
+                activeRules.push(randomRule);
+            }
+
+            // Draw to lists
+            renderCriteriaHTML(criteriaListPopup);
+            renderCriteriaHTML(criteriaListDesktop);
+            renderCriteriaHTML(criteriaListMobile);
+        }
+
+        function renderCriteriaHTML(container) {
+            if (!container) return;
+            container.innerHTML = '';
+            activeRules.forEach(rule => {
+                const div = document.createElement('div');
+                div.className = 'bg-white brutal-border p-2.5 rounded-xl shadow-brutal flex items-start gap-2.5';
+                
+                const indicator = document.createElement('span');
+                indicator.className = `w-5 h-5 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0 ${rule.type === 'require' ? 'bg-brutalGreen text-brutalDark border-2 border-brutalDark' : 'bg-brutalPink border-2 border-brutalDark'}`;
+                indicator.textContent = rule.type === 'require' ? '✓' : '✗';
+                
+                const textSpan = document.createElement('span');
+                textSpan.className = 'text-xs font-extrabold text-brutalDark leading-tight';
+                textSpan.textContent = rule.text;
+
+                div.appendChild(indicator);
+                div.appendChild(textSpan);
+                container.appendChild(div);
+            });
+        }
+
+        // ================= GAME FUNCTIONS =================
+        function initGame() {
+            score = 0;
+            lives = 3;
+            gameScore.textContent = score;
+            gameScoreDesktop.textContent = score;
+            updateLivesUI();
+
+            deck = [...PROFILES].sort(() => Math.random() - 0.5);
+            showNextCard();
+        }
+
+        function showNextCard() {
+            if (deck.length === 0) {
+                deck = [...PROFILES].sort(() => Math.random() - 0.5);
+            }
+            
+            currentProfile = deck.pop();
+            
+            profileName.textContent = currentProfile.name;
+            profileAge.textContent = currentProfile.age;
+            profileEmoji.textContent = currentProfile.emoji;
+            profileBio.textContent = `"${currentProfile.bio}"`;
+            profileVerified.style.display = currentProfile.verified ? 'inline-block' : 'none';
+
+            profileTagsContainer.innerHTML = '';
+            currentProfile.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'bg-slate-100 border border-brutalDark text-[9px] font-black px-2 py-0.5 rounded-full text-brutalDark shadow-[1px_1px_0px_#1a1a1a]';
+                span.textContent = tag;
+                profileTagsContainer.appendChild(span);
+            });
+
+            const randomGradient = GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)];
+            avatarBg.className = `absolute inset-0 bg-gradient-to-br ${randomGradient} opacity-60`;
+
+            activeCard.style.transform = '';
+            activeCard.style.opacity = 1;
+            badgePass.style.opacity = 0;
+            badgeMatch.style.opacity = 0;
+
+            playSound('tick');
+
+            maxTime = Math.max(4000, 15000 - (score * 400));
+            timeLeft = maxTime;
+            updateTimerBar();
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft -= 100;
+                updateTimerBar();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    resolveTimeout();
+                }
+            }, 100);
+
+            isCardLocked = false;
+        }
+
+        function updateTimerBar() {
+            const percentage = (timeLeft / maxTime) * 100;
+            timerBar.style.width = `${percentage}%`;
+            
+            if (percentage < 30) {
+                timerBar.className = 'w-full h-full bg-brutalPink';
+            } else if (percentage < 60) {
+                timerBar.className = 'w-full h-full bg-brutalYellow';
+            } else {
+                timerBar.className = 'w-full h-full bg-brutalCyan';
+            }
+        }
+
+        function resolveTimeout() {
+            isCardLocked = true;
+            playSound('fail');
+            lives--;
+            updateLivesUI();
+
+            const isGameOver = lives <= 0;
+            showCatastrophe("Temps écoulé ! Hésiter trop longtemps est un tue-l'amour fatal. Le profil est passé à autre chose.", isGameOver);
+        }
+
+        function updateLivesUI() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'text-2xl tracking-tighter';
+                if (i < lives) {
+                    heart.textContent = '❤️';
+                    heart.classList.add('animate-heartbeat');
+                } else {
+                    heart.textContent = '🖤';
+                    heart.classList.add('opacity-40');
+                }
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        function showCatastrophe(message, isGameOver) {
+            clearInterval(timerInterval);
+            catastropheMessage.textContent = message;
+            
+            if (isGameOver) {
+                btnContinue.textContent = "Voir mon bilan amoureux";
+                btnContinue.onclick = () => {
+                    screenCatastrophe.classList.add('hidden');
+                    showGameOver();
+                };
+            } else {
+                btnContinue.textContent = "Passer au rencard suivant";
+                btnContinue.onclick = () => {
+                    screenCatastrophe.classList.add('hidden');
+                    showNextCard();
+                };
+            }
+
+            screenCatastrophe.classList.remove('hidden');
+        }
+
+        function showGameOver() {
+            finalScore.textContent = score;
+            
+            let selectedRating = CYNICAL_RATINGS[CYNICAL_RATINGS.length - 1].text;
+            for (let rating of CYNICAL_RATINGS) {
+                if (score <= rating.maxScore) {
+                    selectedRating = rating.text;
+                    break;
+                }
+            }
+            cynicalRating.textContent = `"${selectedRating}"`;
+
+            screenGameOver.classList.remove('hidden');
+        }
+
+        function copyReport() {
+            let rank = "Survivant Amateur";
+            if (score === 0) rank = "Célibataire Désespéré";
+            else if (score >= 15) rank = "Légende du Swipe";
+            else if (score >= 8) rank = "Filtre de Rencontre Solide";
+
+            const textToCopy = `🚩 RED FLAG SIMULATOR (Critères) 🚩\n\n` +
+                               `J'ai filtré ${score} profils selon mes critères !\n` +
+                               `Statut : ${rank}\n` +
+                               `Mon verdict : ${cynicalRating.textContent}\n\n` +
+                               `Viens tester ton radar à relations toxiques ! 💖`;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = btnShare.innerHTML;
+                btnShare.innerHTML = "✅ Rapport Copié !";
+                btnShare.classList.remove('bg-brutalYellow');
+                btnShare.classList.add('bg-brutalGreen');
+                playSound('success');
+
+                setTimeout(() => {
+                    btnShare.innerHTML = originalText;
+                    btnShare.classList.remove('bg-brutalGreen');
+                    btnShare.classList.add('bg-brutalYellow');
+                }, 2000);
+            }).catch(err => {
+                console.error("Impossible de copier", err);
+            });
+        }
+
+        // ================= EVENT LISTENERS FOR CONTROLS =================
+        
+        btnStart.addEventListener('click', () => {
+            initAudio();
+            generateRandomCriteria();
+            screenWelcome.classList.add('hidden');
+            
+            // Show the criteria modal overlay in the center
+            screenCriteriaPopup.classList.remove('hidden');
+            setTimeout(() => {
+                screenCriteriaPopup.firstElementChild.classList.remove('scale-95');
+                screenCriteriaPopup.firstElementChild.classList.add('scale-100');
+            }, 10);
+        });
+
+        btnPopupDismiss.addEventListener('click', () => {
+            playSound('success');
+            
+            // Animate transition
+            screenCriteriaPopup.classList.add('hidden');
+            screenGame.classList.remove('hidden');
+            
+            // Sidebar transition on desktop: slide in from left to fixed position
+            if (window.innerWidth >= 768) {
+                const sidebar = document.getElementById('desktop-criteria-sidebar');
+                sidebar.classList.remove('hidden');
+                setTimeout(() => {
+                    sidebar.classList.remove('-translate-x-[150%]', 'opacity-0');
+                    sidebar.classList.add('translate-x-0', 'opacity-100');
+                }, 10);
+            }
+
+            initGame();
+        });
+
+        btnPass.addEventListener('click', () => {
+            if (isCardLocked) return;
+            keyboardSwipe('left');
+        });
+
+        btnMatch.addEventListener('click', () => {
+            if (isCardLocked) return;
+            keyboardSwipe('right');
+        });
+
+        const toggleSound = () => {
+            isMuted = !isMuted;
+            btnSound.textContent = isMuted ? '🔇' : '🔊';
+            btnSoundDesktop.textContent = isMuted ? '🔇 Muet' : '🔊 Son Actif';
+            initAudio();
+        };
+
+        btnSound.addEventListener('click', toggleSound);
+        btnSoundDesktop.addEventListener('click', toggleSound);
+
+        btnReplay.addEventListener('click', () => {
+            // Reset sidebar state
+            const sidebar = document.getElementById('desktop-criteria-sidebar');
+            sidebar.classList.add('-translate-x-[150%]', 'opacity-0');
+            sidebar.classList.remove('translate-x-0', 'opacity-100');
+            
+            screenGameOver.classList.add('hidden');
+            screenWelcome.classList.remove('hidden');
+        });
+
+        btnShare.addEventListener('click', copyReport);
+
+    </script>
+</body>
+</html>
